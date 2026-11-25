@@ -16,7 +16,7 @@ class HomePage extends StatelessWidget {
   // Method confirmLogout untuk dialog konfirmasi keluar
   Future<void> confirmLogout(BuildContext context) async {
     final account = context.read<AccountState>();
-    final themeState = context.read<ThemeState>();
+    // final themeState = context.read<ThemeState>();
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -39,7 +39,7 @@ class HomePage extends StatelessWidget {
     if (shouldLogout == true && context.mounted) {
       Navigator.popUntil(context, (route) => route.isFirst);
       account.logout();
-      themeState.setDark(false);
+      // themeState.setDark(false);
     }
   }
 
