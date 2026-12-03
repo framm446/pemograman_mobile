@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "535593393122",
+    "project_id": "pemogramanmobile1234",
+    "storage_bucket": "pemogramanmobile1234.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:535593393122:android:f9cd89bd715471531a37bb",
+        "android_client_info": {
+          "package_name": "com.example.apk_farhan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4P63nrmuKzO0lcF-Ag64Uqqhdz9LRH8U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

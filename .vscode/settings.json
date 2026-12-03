@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "E:/FARHAN/apk_farhan/apk_farhan/windows"
+    "cmake.sourceDirectory": "E:/FARHAN/apk_farhan/apk_farhan/windows",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

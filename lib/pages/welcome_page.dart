@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import 'login_page.dart';
 import 'register_page.dart';
-import '../state/account_state.dart';
+
 import 'package:provider/provider.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
   // Method openLogin disesuaikan tanpa parameter account karena menggunakan state terpusat
-void openLogin(BuildContext context) {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const LoginPage(),
-    ),
-  );
-}
+  void openLogin(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+    );
+  }
+
+  void openRegister(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const RegisterPage()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,11 +68,11 @@ void openLogin(BuildContext context) {
                   ),
                 ),
               ),
-              const SizedBox(height: 14), 
-              SizedBox( 
-                width: double.infinity, 
-                height: 48, 
-                child: OutlinedButton( 
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton(
                   onPressed: () async {
                     final registered = await Navigator.push<bool>(
                       context,
@@ -77,27 +83,24 @@ void openLogin(BuildContext context) {
                     if (!context.mounted || registered != true) return;
                     openLogin(context);
                   },
-                  style: OutlinedButton.styleFrom( 
-                    foregroundColor: AppColors.primary, 
-                    side: const BorderSide( 
-                      color: AppColors.primary, 
-                      width: 1.5, 
-                    ), 
-                    shape: RoundedRectangleBorder( 
-                      borderRadius: BorderRadius.circular(14), 
-                    ), 
-                  ), 
-                  child: const Text( 
-                    'Daftar', 
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold), 
-                  ), 
-                ), 
-              ), 
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'Daftar',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
               // Contoh penggunaan context.watch untuk memantau jumlah akun terdaftar
-              Text(
-                'Akun terdaftar: ${context.watch<AccountState>().accounts.length}',
-              ),
             ],
           ),
         ),

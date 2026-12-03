@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/validators.dart';
-
 import 'package:provider/provider.dart';
-
 import '../state/account_state.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -22,36 +19,38 @@ class _RegisterPageState extends State<RegisterPage> {
   final nameController = TextEditingController();
   final nimController = TextEditingController();
   final emailController = TextEditingController();
+  final phoneController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
+  bool _isLoading = false;
   User? registeredUser;
 
   Future<void> submitRegistration() async {
-    final isValid = formKey.currentState!.validate();
-    if (!isValid) return;
+    if (!formKey.currentState!.validate()) return;
+    final account = context.read<AccountState>();
     final user = User(
       name: nameController.text.trim(),
       nim: nimController.text.trim(),
       email: emailController.text.trim(),
-      password: passwordController.text,
+      phone: phoneController.text.trim(),
       age: 18,
       role: 'Mahasiswa',
     );
     
-    final account = context.read<AccountState>();
-    final success = await account.register(user);
+setState(() => _isLoading = true);
+    final error = await account.register(user, passwordController.text);
     if (!mounted) return;
-    if (!success) {
+    setState(() => _isLoading = false);
+    if (error != null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('NIM sudah terdaftar')));
+          .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    Navigator.pop(context, true);
+    Navigator.popUntil(context, (route) => route.isFirst);
   }
-
   void resetRegistration() {
     formKey.currentState?.reset();
     nameController.clear();

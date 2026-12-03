@@ -26,7 +26,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _load() async {
     final posts = await _db.countCachedPosts();
     final drafts = await _db.countPendingDrafts();
-    final nim = await _storage.getLastNim();
+    final nim = await _storage.getLastEmail();
     if (!mounted) return;
     setState(() {
       _cachedPosts = posts;
@@ -41,7 +41,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _forgetNim() async {
-    await _storage.clearLastNim();
+    await _storage.clearLastEmail();
     await _load();
   }
 

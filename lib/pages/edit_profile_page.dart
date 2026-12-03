@@ -12,42 +12,36 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final formKey = GlobalKey<FormState>();
   late final String nim;
+  late final String email;
   late final TextEditingController nameController;
-  late final TextEditingController emailController;
   late final TextEditingController ageController;
   @override
   void initState() {
     super.initState();
     final user = context.read<AccountState>().currentUser!;
     nim = user.nim;
+    email = user.email;
     nameController = TextEditingController(text: user.name);
-    emailController = TextEditingController(text: user.email);
     ageController = TextEditingController(text: user.age.toString());
   }
 
   @override
   void dispose() {
     nameController.dispose();
-    emailController.dispose();
     ageController.dispose();
     super.dispose();
   }
 
-  Future<void> saveProfile() async {
+  void saveProfile() {
     if (!formKey.currentState!.validate()) return;
-    final account = context.read<AccountState>();
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    await account.updateProfile(
+    context.read<AccountState>().updateProfile(
       name: nameController.text.trim(),
-      email: emailController.text.trim(),
       age: int.parse(ageController.text.trim()),
     );
-    if (!mounted) return;
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Profil berhasil diperbarui')),
-    );
-    navigator.pop();
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Profil berhasil diperbarui')));
+    Navigator.pop(context);
   }
 
   @override
@@ -84,20 +78,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
+                initialValue: email,
+                enabled: false,
                 decoration: const InputDecoration(
-                  labelText: 'Email',
+                  labelText: 'Email (identitas login)',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Email wajib diisi';
-                  if (!text.contains('@')) return 'Format email tidak valid';
-                  return null;
-                },
               ),
               const SizedBox(height: 16),
+              
               TextFormField(
                 controller: ageController,
                 keyboardType: TextInputType.number,
