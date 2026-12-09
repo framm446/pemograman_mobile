@@ -16,6 +16,7 @@ Future<void> setupMessaging({
 
 Future<String?> getDeviceToken() async {
   try {
+    // ignore: deprecated_member_use
     final token = await FirebaseMessaging.instance.getToken();
     debugPrint('Device token: $token');
     return token;

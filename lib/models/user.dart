@@ -60,7 +60,7 @@ class User {
     name: map['name'] as String,
     nim: map['nim'] as String,
     email: map['email'] as String,
-    age: map['age'] as int,
+    age: (map['age'] as num).toInt(),
     role: map['role'] as String,
   );
 }

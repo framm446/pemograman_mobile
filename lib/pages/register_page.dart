@@ -29,6 +29,7 @@ class _RegisterPageState extends State<RegisterPage> {
   User? registeredUser;
 
   Future<void> submitRegistration() async {
+    if (_isLoading) return;
     if (!formKey.currentState!.validate()) return;
     final account = context.read<AccountState>();
     final user = User(
@@ -39,23 +40,26 @@ class _RegisterPageState extends State<RegisterPage> {
       age: 18,
       role: 'Mahasiswa',
     );
-    
-setState(() => _isLoading = true);
+
+    setState(() => _isLoading = true);
     final error = await account.register(user, passwordController.text);
     if (!mounted) return;
     setState(() => _isLoading = false);
     if (error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     Navigator.popUntil(context, (route) => route.isFirst);
   }
+
   void resetRegistration() {
     formKey.currentState?.reset();
     nameController.clear();
     nimController.clear();
     emailController.clear();
+    phoneController.clear();
     passwordController.clear();
     confirmPasswordController.clear();
 
@@ -71,6 +75,7 @@ setState(() => _isLoading = true);
     nameController.dispose();
     nimController.dispose();
     emailController.dispose();
+    phoneController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
@@ -103,6 +108,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 24),
 
               TextFormField(
+                key: const Key('register_name'),
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Nama Lengkap'),
                 validator: validateNameInput,
@@ -110,6 +116,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 12),
 
               TextFormField(
+                key: const Key('register_nim'),
                 controller: nimController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -119,6 +126,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 12),
 
               TextFormField(
+                key: const Key('register_email'),
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
@@ -127,6 +135,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 12),
 
               TextFormField(
+                key: const Key('register_password'),
                 controller: passwordController,
                 obscureText: obscurePassword,
                 decoration: InputDecoration(
@@ -147,6 +156,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 12),
 
               TextFormField(
+                key: const Key('register_confirm_password'),
                 controller: confirmPasswordController,
                 obscureText: obscureConfirmPassword,
                 decoration: InputDecoration(
@@ -174,6 +184,7 @@ setState(() => _isLoading = true);
               const SizedBox(height: 24),
 
               ElevatedButton(
+                key: const Key('register_submit'),
                 onPressed: submitRegistration,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -187,6 +198,7 @@ setState(() => _isLoading = true);
 
               const SizedBox(height: 8),
               TextButton.icon(
+                key: const Key('register_reset'),
                 onPressed: resetRegistration,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Reset Form'),

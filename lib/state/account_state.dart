@@ -7,11 +7,17 @@ import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 
 class AccountState extends ChangeNotifier {
-  AccountState({AuthService? auth, ProfileService? profiles})
-    : _auth = auth ?? AuthService(),
-      _profiles = profiles ?? ProfileService();
+  AccountState({
+    AuthService? auth,
+    ProfileService? profiles,
+    Future<String?> Function()? tokenProvider,
+  }) : _auth = auth ?? AuthService(),
+       _profiles = profiles ?? ProfileService(),
+       _tokenProvider = tokenProvider ?? getDeviceToken;
+
   final AuthService _auth;
   final ProfileService _profiles;
+  final Future<String?> Function() _tokenProvider;
   final List<String> _activities = [];
   User? _currentUser;
   User? get currentUser => _currentUser;
@@ -19,36 +25,37 @@ class AccountState extends ChangeNotifier {
   List<String> get activities => List.unmodifiable(_activities);
 
   Future<void> restoreSession() async {
-    final fbUser = _auth.currentUser;
-    if (fbUser == null) return;
-    _currentUser = await _loadProfile(fbUser);
-    _saveDeviceToken(fbUser.uid);
+    final authUser = _auth.currentUser;
+    if (authUser == null) return;
+    _currentUser = await _loadProfile(authUser);
+    _saveDeviceToken(authUser.uid);
   }
 
-  Future<User> _loadProfile(fb.User fbUser) async {
+  Future<User> _loadProfile(AuthUser authUser) async {
     try {
-      final profile = await _profiles.get(fbUser.uid);
+      final profile = await _profiles.get(authUser.uid);
       if (profile != null) return profile;
     } catch (_) {}
-    final email = fbUser.email ?? '-';
+    final email = authUser.email ?? '-';
     return User(name: email, nim: '-', email: email, age: 0, role: 'Mahasiswa');
   }
+
   Future<void> _saveDeviceToken(String uid) async {
-    final token = await getDeviceToken();
+    final token = await _tokenProvider();
     if (token == null) return;
     try {
       await _profiles.update(uid, {'fcmToken': token});
     } catch (_) {}
   }
 
-   Future<String?> register(User profile, String password) async {
+  Future<String?> register(User profile, String password) async {
     try {
-      final fbUser = await _auth.register(profile.email, password);
-      await _profiles.save(fbUser.uid, profile);
+      final authUser = await _auth.register(profile.email, password);
+      await _profiles.save(authUser.uid, profile);
       _currentUser = profile;
       _addActivity('Registrasi akun baru (${profile.email})');
       notifyListeners();
-      _saveDeviceToken(fbUser.uid);
+      _saveDeviceToken(authUser.uid);
       return null;
     } on fb.FirebaseAuthException catch (e) {
       return AuthService.messageFor(e);
@@ -57,13 +64,14 @@ class AccountState extends ChangeNotifier {
       return 'Terjadi kesalahan: $e';
     }
   }
-    Future<String?> login(String email, String password) async {
+
+  Future<String?> login(String email, String password) async {
     try {
-      final fbUser = await _auth.login(email, password);
-      _currentUser = await _loadProfile(fbUser);
+      final authUser = await _auth.login(email, password);
+      _currentUser = await _loadProfile(authUser);
       _addActivity('Login berhasil ($email)');
       notifyListeners();
-      _saveDeviceToken(fbUser.uid);
+      _saveDeviceToken(authUser.uid);
       return null;
     } on fb.FirebaseAuthException catch (e) {
       return AuthService.messageFor(e);
@@ -71,7 +79,6 @@ class AccountState extends ChangeNotifier {
       return 'Terjadi kesalahan: $e';
     }
   }
-
 
   Future<void> logout() async {
     final email = _currentUser?.email;
@@ -81,7 +88,8 @@ class AccountState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateProfile({required String name, required int age}) {
+ void updateProfile({required String name, required int age}) {
+  assert(name.trim().isNotEmpty, 'Nama tidak boleh kosong');
     final current = _currentUser;
     final uid = _auth.currentUser?.uid;
     if (current == null || uid == null) return;
@@ -93,7 +101,7 @@ class AccountState extends ChangeNotifier {
         .catchError((Object e) => debugPrint('Gagal menyimpan profil: $e'));
   }
 
-void recordActivity(String message) {
+  void recordActivity(String message) {
     _addActivity(message);
     notifyListeners();
   }

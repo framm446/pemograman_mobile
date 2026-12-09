@@ -4,7 +4,6 @@ import '../utils/app_colors.dart';
 import 'login_page.dart';
 import 'register_page.dart';
 
-import 'package:provider/provider.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -73,6 +72,7 @@ class WelcomePage extends StatelessWidget {
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton(
+                  key: const Key('welcome_register'),
                   onPressed: () async {
                     final registered = await Navigator.push<bool>(
                       context,

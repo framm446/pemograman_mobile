@@ -1,25 +1,34 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
+class AuthUser {
+  final String uid;
+  final String? email;
+  const AuthUser({required this.uid, this.email});
+}
+
 class AuthService {
   final fb.FirebaseAuth _auth = fb.FirebaseAuth.instance;
-  fb.User? get currentUser => _auth.currentUser;
-  Future<fb.User> register(String email, String password) async {
+ AuthUser? get currentUser => _toAuthUser(_auth.currentUser);
+  Future<AuthUser> register(String email, String password) async {
     final cred = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
-    return cred.user!;
+    return _toAuthUser(cred.user)!;
   }
 
-  Future<fb.User> login(String email, String password) async {
+  Future<AuthUser> login(String email, String password) async {
     final cred = await _auth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
-    return cred.user!;
+    return _toAuthUser(cred.user)!;
   }
 
   Future<void> logout() => _auth.signOut();
+  static AuthUser? _toAuthUser(fb.User? user) {
+    return user == null ? null : AuthUser(uid: user.uid, email: user.email);
+  }
   static String messageFor(fb.FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
