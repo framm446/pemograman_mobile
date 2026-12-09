@@ -90,6 +90,7 @@ class _NotesPageState extends State<NotesPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      //ytyut
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
